@@ -1,0 +1,6 @@
+# The bundle layer contributed by dsh-web-recon.
+# A profile that lists this bundle gets the row below inserted over its base.
+# Users can override this row by id from their own profile cordis.patch.yml.
+- insert:
+    - id: web-recon
+      name: dsh-web-recon
