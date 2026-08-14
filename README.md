@@ -59,7 +59,17 @@ This plugin touches signed-in sessions, so the boundary came first:
 | `web_browser_login` | Open a visible window so you can sign in |
 | `web_browser_close` | Shut the dedicated browser down |
 | `web_recon` | Reconnoitre a page; build and accumulate its playbook |
+| `web_replay` | Call an endpoint from the playbook — no screenshots, no clicking |
 | `web_playbook_list` / `web_playbook_get` | Read what is already known (**check this before reconnoitring again**) |
+
+## Replay: doing the work
+
+With a playbook in hand, `web_replay` calls the endpoint directly:
+
+- **Credentials never pass through this plugin.** The request is issued from a page inside the dedicated browser, so cookies, CSRF and CORS are handled exactly as the real application handles them. No credential value is read, stored or printed.
+- **Credential mode adapts.** It tries with the session first; if the endpoint is public (CORS allows any origin, which by rule forbids credentialed requests) it retries once without credentials and tells you which mode succeeded.
+- **State-changing requests are refused by default.** POST/PUT/PATCH/DELETE require the user's explicit agreement and an explicit opt-in flag; the model may not self-confirm.
+- **Responses are distilled** to a status, a shape summary and a bounded excerpt, rather than dumped whole into context.
 
 ## Where playbooks live
 
@@ -70,7 +80,8 @@ This plugin touches signed-in sessions, so the boundary came first:
 - Server-rendered pages expose no separate API; there the playbook's value is its control inventory.
 - Some endpoints fire only after a specific action. Pass `interact` with a CSS selector to click once during the pass.
 - Playbooks go stale when the target system is redesigned. Re-run reconnaissance; endpoints accumulate rather than replace.
-- Reconnaissance and retention only — **automated replay from a playbook is not implemented yet.** That is the next step.
+- Playbooks record endpoint shapes, not field semantics. What a parameter means is still for you or the model to work out.
+- No multi-step orchestration yet: chaining sign-in → list → process-each is still the model's job.
 
 ## License
 
